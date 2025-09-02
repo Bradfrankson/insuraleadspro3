@@ -4,17 +4,13 @@
   "framework": "vite",
   "rewrites": [
     {
-      "source": "/static/(.*)",
-      "destination": "/static/$1"
-    },
-    {
-      "source": "/((?!static/).*)",
+      "source": "/(.*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
     {
-      "source": "/static/videos/(.*)",
+      "source": "/videos/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

@@ -1,15 +1,25 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Play, Calendar, ArrowRight, CheckCircle } from 'lucide-react';
 import { videos } from '../config/videos';
 
 const ThankYou: React.FC = () => {
   const [isMainVideoPlaying, setIsMainVideoPlaying] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
   const mainVideoRef = React.useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    // Component mounted successfully
+    setIsLoaded(true);
+    console.log('ThankYou component loaded successfully');
+    console.log('Video sources:', videos);
+  }, []);
 
   const handlePlayMainVideo = () => {
     if (mainVideoRef.current) {
       if (mainVideoRef.current.paused) {
-        mainVideoRef.current.play().catch(console.error);
+        mainVideoRef.current.play().catch((error) => {
+          console.error('Video play error:', error);
+        });
         setIsMainVideoPlaying(true);
       } else {
         mainVideoRef.current.pause();
@@ -17,6 +27,18 @@ const ThankYou: React.FC = () => {
       }
     }
   };
+
+  const handleVideoError = (e: React.SyntheticEvent<HTMLVideoElement, Event>) => {
+    console.error('Video load error:', e);
+  };
+
+  if (!isLoaded) {
+    return (
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
+        <div className="text-white text-xl">Loading...</div>
+      </div>
+    );
+  }
 
   return (
     <section className="relative bg-slate-900 min-h-screen py-12">
@@ -55,6 +77,7 @@ const ThankYou: React.FC = () => {
                 onPlay={() => setIsMainVideoPlaying(true)}
                 onPause={() => setIsMainVideoPlaying(false)}
                 onEnded={() => setIsMainVideoPlaying(false)}
+                onError={handleVideoError}
               >
                 <source src={videos.thankYou} type="video/mp4" />
                 Your browser does not support the video tag.
@@ -143,6 +166,7 @@ const ThankYou: React.FC = () => {
                       preload="metadata"
                       playsInline
                       controlsList="nodownload"
+                      onError={handleVideoError}
                     >
                       <source src={video.videoSrc} type="video/mp4" />
                       Your browser does not support the video tag.
